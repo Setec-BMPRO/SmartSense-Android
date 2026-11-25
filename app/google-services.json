@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "649549709749",
-    "project_id": "smartsensetest2",
-    "storage_bucket": "smartsensetest2.firebasestorage.app"
+    "project_number": "130788087710",
+    "project_id": "smartsensepro-5dca9",
+    "storage_bucket": "smartsensepro-5dca9.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:649549709749:android:e3f7e52e54451db0a699fc",
+        "mobilesdk_app_id": "1:130788087710:android:7359df71c7d2d50d2b288f",
         "android_client_info": {
           "package_name": "com.smartsense.app"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCTEN0c2h9lSttVSDDjSjaG3hymaGVqq6M"
+          "current_key": "AIzaSyB8x-fTtLNtoSc5C0MST7eFyd8tcRFBhVY"
         }
       ],
       "services": {

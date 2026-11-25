@@ -72,7 +72,9 @@ class AccountSignInFragment : Fragment() {
                         viewModel.setUserEmail(binding.etEmail.text.toString().trim())
                         findNavController().navigate(R.id.scanFragment)
                     } else {
-                        binding.root.showSnackbar(R.string.sign_in_failed)
+                        // Show Firebase's reason, not just a generic "Sign In Failed".
+                        val reason = it.exceptionOrNull()?.localizedMessage
+                        binding.root.showSnackbar(reason ?: getString(R.string.sign_in_failed))
                         viewModel.resetLoginState()
                     }
                 }

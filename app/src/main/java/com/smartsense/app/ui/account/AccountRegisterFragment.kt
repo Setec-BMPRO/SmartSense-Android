@@ -61,9 +61,14 @@ class AccountRegisterFragment : Fragment() {
                 result?.let {
                     (activity as MainActivityListener).showLoadingIndicator(false)
                     if (it.isSuccess) {
-                        findNavController().navigate(R.id.action_register_to_signIn)
+                        // The ViewModel has already completed the sign-in; go where a
+                        // successful Sign In goes.
+                        findNavController().navigate(R.id.scanFragment)
                     } else {
-                        binding.root.showSnackbar(R.string.signup_failed)
+                        // Show Firebase's reason (e.g. email already in use), not just
+                        // a generic "Signup Failed".
+                        val reason = it.exceptionOrNull()?.localizedMessage
+                        binding.root.showSnackbar(reason ?: getString(R.string.signup_failed))
                     }
                     viewModel.resetSignUpState()
                 }

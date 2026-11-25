@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -76,13 +77,32 @@ class AccountViewModel @Inject constructor(
 
     fun signIn(email: String, password: String) {
         viewModelScope.launch {
-            _loginState.value = authRepository.signIn(email, password)
+            val result = authRepository.signIn(email, password)
+            if (result.isSuccess) {
+                // The fragment turns upload on after sign-in when asked to
+                // (shouldEnableUpload), so honour that here as well.
+                if (shouldEnableUpload) userPreferences.setUploadSensorData(true)
+                useCase.syncLocalDataAfterSignIn(userPreferences.uploadSensorData.first())
+            }
+            _loginState.value = result
         }
     }
 
     fun signUp(email: String, password: String, fullName: String) {
         viewModelScope.launch {
-            _signUpState.value = authRepository.signUp(email, password, fullName)
+            val result = authRepository.signUp(email, password, fullName)
+            result.onSuccess { user ->
+                // Firebase signs a new user in as soon as the account is created, so
+                // finish the sign-in here (as iOS does) instead of sending the user to
+                // Sign In. Otherwise Firebase is signed in while the app shows signed
+                // out, and the sync triggers (which check Firebase) upload to an account
+                // the UI says nobody is signed in to.
+                if (shouldEnableUpload) userPreferences.setUploadSensorData(true)
+                userPreferences.setIsSignedIn(true)
+                userPreferences.setUserEmail(user.email ?: email)
+                useCase.syncLocalDataAfterSignIn(userPreferences.uploadSensorData.first())
+            }
+            _signUpState.value = result
         }
     }
 
